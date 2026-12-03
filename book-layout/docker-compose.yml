@@ -4,9 +4,17 @@ services:
     container_name: book-layout-api
     ports:
       - "8000:8000"
+    environment:
+      # SQLite 库落在挂载卷内，容器重启后纸批/书册/更正数据仍可查询
+      BOOK_LAYOUT_DB: /data/book-layout.db
+    volumes:
+      - book-layout-data:/data
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
       interval: 10s
       timeout: 3s
       retries: 5
+
+volumes:
+  book-layout-data:
